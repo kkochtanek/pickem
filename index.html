@@ -39,10 +39,17 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 </head>
 <body>
 <div id="splash"><img src="icon.png" alt=""><div>Loading TK Sportsbook…</div></div>
-<iframe id="app" title="TK Sportsbook" src="https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec" allow="clipboard-write; web-share"></iframe>
+<iframe id="app" title="TK Sportsbook" data-src="https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec" allow="clipboard-write; web-share"></iframe>
 <div id="hint" role="dialog" aria-label="Add to home screen"><img src="icon-192.png" alt=""><div id="hintTxt"></div><button type="button" id="hintX" aria-label="Close">×</button></div>
 <script>
 var app=document.getElementById('app'),splash=document.getElementById('splash');
+/* Always load a fresh copy, and reload when the app comes back after a while,
+   so a home-screen app never sits on an old or stuck page. */
+var EXEC=app.getAttribute("data-src");
+function fresh(){splash.classList.remove('off');app.src=EXEC+'?v='+Date.now();setTimeout(ready,8000)}
+fresh();var hiddenAt=0;
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now()}else if(hiddenAt&&Date.now()-hiddenAt>120000){fresh()}});
+window.addEventListener('pageshow',function(e){if(e.persisted)fresh()});
 function ready(){splash.classList.add('off')}
 app.addEventListener('load',function(){setTimeout(ready,600)});setTimeout(ready,8000);
 var standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
