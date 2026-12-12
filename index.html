@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TK Sportsbook · Tobe vs Kyle</title>
-<meta name="description" content="Live scores, series standings and auto-graded results for the Tobe vs Kyle pick 'em.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TK Sportsbook</title>
+<meta name="description" content="Tobe vs Kyle: live scores, series standings and auto-graded results.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TK Sportsbook">
 <meta property="og:title" content="TK Sportsbook · Tobe vs Kyle">
@@ -16,19 +16,46 @@
 <meta property="og:image:alt" content="TK Sportsbook">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://kkochtanek.github.io/pickem/og.png">
-<meta name="theme-color" content="#0b0c0e">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="TK Sportsbook">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style>img{width:120px;height:120px;border-radius:28px;display:block;margin:0 auto 18px}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0c0e;color:#fff;font:600 18px system-ui,sans-serif;text-align:center}a{color:#53d337}</style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TK Sportsbook">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#0b0c0e}
+#splash{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:16px;background:#0b0c0e;color:#8e949d;font:600 16px system-ui,sans-serif;transition:opacity .4s}
+#splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 0 1px #2a2e35}
+#splash.off{opacity:0;pointer-events:none}
+#hint{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:none;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#16181c;color:#f4f5f6;border:1px solid #53d337;border-radius:16px;padding:12px 14px;font:500 15px/1.35 system-ui,sans-serif;box-shadow:0 10px 40px #000}
+#hint img{width:44px;height:44px;border-radius:10px}
+#hint b{color:#53d337}
+#hint button{background:none;border:0;color:#8e949d;font-size:26px;line-height:1;padding:4px 6px;cursor:pointer}
+#hint.on{display:grid}
+</style>
 </head>
 <body>
-<div><img src="icon.png" alt="">
-<p id="msg">Opening TK Sportsbook…<br><a href="https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec">Tap here if it doesn't open</a></p></div>
+<div id="splash"><img src="icon.png" alt=""><div>Loading TK Sportsbook…</div></div>
+<iframe id="app" title="TK Sportsbook" src="https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec" allow="clipboard-write; web-share"></iframe>
+<div id="hint" role="dialog" aria-label="Add to home screen"><img src="icon-192.png" alt=""><div id="hintTxt"></div><button type="button" id="hintX" aria-label="Close">×</button></div>
 <script>
-if(/[?&]add\b/.test(location.search)&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches){document.getElementById('msg').innerHTML='To put TK Sportsbook on your home screen:<br>tap <b>Share</b>, then <b>Add to Home Screen</b>.'}
-else location.replace("https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec");
+var app=document.getElementById('app'),splash=document.getElementById('splash');
+function ready(){splash.classList.add('off')}
+app.addEventListener('load',function(){setTimeout(ready,600)});setTimeout(ready,8000);
+var standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var seen=false;try{seen=localStorage.getItem('tk-hint')==='1'}catch(e){}
+var hint=document.getElementById('hint'),txt=document.getElementById('hintTxt'),deferred=null;
+function close(){hint.classList.remove('on');try{localStorage.setItem('tk-hint','1')}catch(e){}}
+document.getElementById('hintX').onclick=close;
+if(!standalone&&!seen&&ios){txt.innerHTML='<b>Get the app:</b> tap the Share button, then <b>Add to Home Screen</b>.';setTimeout(function(){hint.classList.add('on')},2500)}
+window.addEventListener('beforeinstallprompt',function(e){if(standalone||seen)return;e.preventDefault();deferred=e;
+ txt.innerHTML='<b>Get the app:</b> <a href="#" id="inst" style="color:#53d337">tap here to install TK Sportsbook</a>.';hint.classList.add('on');
+ document.getElementById('inst').onclick=function(ev){ev.preventDefault();deferred.prompt();close()}});
 </script>
+<noscript><a href="https://script.google.com/macros/s/AKfycbwcS2InwbW-JbYfqQuW7IQpNUUENMp2yJhuT2O6KAq3bd6Aw4hD4Cm-uY3PYgx9XTsX/exec" style="color:#53d337">Open TK Sportsbook</a></noscript>
 </body>
 </html>
